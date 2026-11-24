@@ -91,9 +91,8 @@ bool run_test(ConstrainedActionParameters action_parameters,
   ConstrainedWilsonGaugeAction constrained_action(bare_action, action_parameters);
   Solver solver(constrained_action, solver_parameters);
   typedef LLRSolverModule<Solver> LLRMod;
-  TheHMC.Resources.AddObservable<LLRMod>(solver);
-  TheHMC.Resources.AddObservableName("LLRSolver");
-        
+  TheHMC.Resources.AddNamedObservable<LLRMod>("LLRSolver", solver);
+  
   // Collect actions
   ActionLevel<HMCWrapper::Field> Level1(1);
   Level1.push_back(&constrained_action);

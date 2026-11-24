@@ -35,6 +35,8 @@ directory
 
 /*! \file
  *
+ * @brief Implementation of constrained gauge actions.
+ *        For more detail, see the ConstrainedAction class.
  */
 /// \cond DO_NOT_DOCUMENT
 NAMESPACE_BEGIN(Grid);
@@ -83,7 +85,8 @@ public:
 
   /*! @brief Delegate this to the unconstrained action.
    *
-   * Gauge fields do not have pseudofermions, so this is a no-op
+   * Since we currently only wrap gauge fields, which do not have pseudofermions,
+   * we expect this to be a no-op.
    */
   virtual void refresh(const GaugeField &U, GridSerialRNG &sRNG, GridParallelRNG &pRNG)
   {
@@ -120,7 +123,8 @@ public:
   /*! @brief The derivative of the constrained gauge action
    *
    * This is the derivative of the unconstrained action
-   * scaled by the appropriate a-dependent factor.
+   * scaled by the appropriate a-dependent factor - see Eq. (3.3) in
+   * https://doi.org/10.22323/1.256.0276
    *
    * @param[in] U: The gauge field on which to compute the derivative
    * @param[out] force: Output field into which to write the derivative

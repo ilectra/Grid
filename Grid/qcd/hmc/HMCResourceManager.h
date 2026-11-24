@@ -332,10 +332,11 @@ public:
     return out;
   }
 
-  // Add entry to the observable names map for the last index of the observables list.
-  // This function is intended to be called immediately after AddObservable is called.
-  void AddObservableName(std::string name){
-    assert(ObservablesList.size()>0 && "ObservablesList is empty. Call AddObservable(...) first.");
+  // Add the observable to the ObservablesList and also its name to the
+  // observable names map.
+  template<class T, class... Types>
+  void AddNamedObservable(std::string name, Types&&... Args){
+    AddObservable<T>(std::forward<Types>(Args)...);
     ObservablesNameMap[name] = ObservablesList.size()-1;
   }
 

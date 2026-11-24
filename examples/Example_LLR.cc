@@ -35,7 +35,8 @@ directory
 
 using namespace Grid;
 
-/*! @brief Example HMC run of the LLR workflow.
+/*! \file
+ * @brief Example HMC run of the LLR workflow.
  *
  * Uses the constrained action
  *   \f$\beta S[U] \rightarrow aS[U] + (S[U]-S_0)^2/(2\sigma^2)\f$
@@ -73,7 +74,11 @@ int main(int argc, char **argv)
 
   std::string gaugeGroup = "SU(3)";
   if (Sp2n_config) {
+    assert(Nc==4 && ("Nc="+std::to_string(Nc)+" but only Sp(4) supported.").c_str());
     gaugeGroup = "Sp(4)";
+  }
+  else {
+    assert(Nc==3 && ("Nc="+std::to_string(Nc)+" but only SU(3) supported.").c_str());
   }
 
   // Parse command line for action and solver parameters
@@ -183,10 +188,12 @@ int main(int argc, char **argv)
   
   // Collect actions
   ActionLevel<HMCWrapper::Field> Level1(1);
-  if (doLLR)
+  if (doLLR) {
     Level1.push_back(&constrained_action);
-  else
-    Level1.push_back(&bare_action);    
+  }
+  else {
+    Level1.push_back(&bare_action);
+  }
   TheHMC.TheAction.push_back(Level1);
     
   // HMC parameters are serialisable

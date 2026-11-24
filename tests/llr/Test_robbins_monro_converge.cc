@@ -9,7 +9,7 @@ Copyright (C) 2015, 2026
 Author: Peter Boyle <pabobyle@ph.ed.ac.uk>
 Author: neo <cossu@post.kek.jp>
 Author: Guido Cossu <guido.cossu@ed.ac.uk>
-Author: Ryan Hill <guido.cossu@ed.ac.uk>
+Author: Ryan Hill <Ryan.Hill@ed.ac.uk>
 Author: Ilektra Christidi <ilektra.christidi@ucl.ac.uk>
 
 This program is free software; you can redistribute it and/or modify
@@ -34,7 +34,9 @@ directory
 #include <Grid/qcd/llr/LLRSolverModule.h>
 #include "run_llr_test.cc"
 
-// TODO: unit tests for edge cases of number of trajectories in various phases (eg. rethrm=0, therm=0, correct phase at end?)
+/*! \file
+ * @brief Convergence test for LLR with Robbins-Monro solver.
+ */
 
 int main(int argc, char **argv) 
 {
@@ -57,11 +59,13 @@ int main(int argc, char **argv)
   RealD epsilon_a = 0.03;
   std::string gaugeGroup = "SU(3)";
   if (Sp2n_config) {
+    assert(Nc==4 && ("Nc="+std::to_string(Nc)+" but only Sp(4) supported.").c_str());
     a0 = 9;
     a_expected = 9;
     gaugeGroup = "Sp(4)";
   }
   else {
+    assert(Nc==3 && ("Nc="+std::to_string(Nc)+" but only SU(3) supported.").c_str());
     a0 = 5.5;
     a_expected = 5.5;
   }

@@ -35,7 +35,32 @@ directory
 #include <Grid/qcd/action/gauge/ConstrainedAction.h>
 
 /*! \file
+ * @brief LLR meta-updates of parameters
  *
+ * The LLR algorithm solves the equations
+ * \f[
+ *    \langle\langle\DeltaE\rangle\rangle_k (a) = 0
+ * \f]
+ * for \f$a\f$,
+ * where \f$\langle\langle\Delta E\rangle\rangle\f$ is as defined in Eq. (2.13) of
+ * <a href="https://arxiv.org/abs/1509.08391">arXiv:1509.08391</a>.
+ * It does this iteratively using some iterative solver,
+ * such as the Robbins-Monro or Newton-Raphson method,
+ * with \f$\langle\langle\Delta E\rangle\rangle\f$ computed by Monte Carlo estimation.
+ * 
+ * The overall effect of this is a hierarchical update structure:
+ * a standard or constrained HMC runs for a given number of trajectories,
+ * at which point the parameters are updated,
+ * and the cycle repeats.
+ * 
+ * This file implements this functionality.
+ * To use it,
+ * an LLRSolverModule instance must be added to the set of HMC observables,
+ * as outlined in Example_LLR.cc.
+ * The LLRSolverModule wraps an LLRSolver,
+ * which is specified by the relevant gauge action
+ * (likely a constrained gauge action),
+ * and the solver defining the specific \ref updater for \f$a\f$.
  */
 /// \cond DO_NOT_DOCUMENT
 NAMESPACE_BEGIN(Grid);
@@ -56,18 +81,24 @@ struct LLRSolverParameters
 /*! @brief The parameters controlling the LLR solver.
  *
  * Those include, among others, the number of trajectories in each phase.
+ * This is unrelated to, and happens after, the trajectories for which
+ * no Metropolis test is performed, controlled by the NoMetropolisUntil attribute
+ * of the HMCparameters class, which can be set by the --Thermalisation
+ * command-line option.
  */
 {
-  int initial_thermalisation_trajectories; ///< @brief The number of trajectories to use for initial thermalisation
-  int rethermalisation_trajectories; ///< @brief The number of trajectories to use for rethermalisation, after the accumulation phase
+  int initial_thermalisation_trajectories; ///< @brief The number of trajectories to use for initial thermalisation. This happens once at the start of an ensemble.
+  int rethermalisation_trajectories; ///< @brief The number of trajectories to use for rethermalisation, after every accumulation phase (each time \f$a\f$ is updated).
   int trajectories_per_update; ///< @brief The number of trajectories to accumulate per update
   RealD gain; ///< @brief The gain used to calculate the new \f$a\f$ in every update
 
   /*! @brief Construct a LLRSolverParameters structure.
    * @param[in] initial_thermalisation_trajectories_: the number of trajectories
-   *            to use for initial thermalisation
+   *            to use for initial thermalisation. This happens once at the start
+   *            of an ensemble.
    * @param[in] rethermalisation_trajectories_: the number of trajectories
-   *            to use for rethermalisation, after the accumulation phase
+   *            to use for rethermalisation, after every accumulation phase
+   *            (each time \f$a\f$ is updated).
    * @param[in] trajectories_per_update_: the number of trajectories to accumulate
    *            per update
    * @param[in] gain_: the gain used to calculate the new \f$a\f$ in every update
@@ -109,33 +140,44 @@ struct LLRSolverStatus
   LLRSolverUpdate last_update; ///< @brief The last \f$a\f$ update information structure
 };
 
-/*! @brief Predefined solver updaters (currently Robbins-Monro and Newton-Raphson).
+/*! @name Predefined solver updaters
+ *
+ * Currently Robbins-Monro and Newton-Raphson.
  * The user can also define their own locally in their application.
+ */
+/**@{*/
+typedef void (*updater)(LLRSolverUpdate&, RealD, RealD, int);
+/*! @brief Robbins-Monro solver updater.
  *
  * @param[inout] update: The LLRSolverUpdate structure to modify
  * @param[in] gain: the gain used to calculate the new \f$a\f$ in every update
  * @param[in] sigma: the constrained action sigma
  * @param[in] iteration: the current iteration at update time
  */
-typedef void (*updater)(LLRSolverUpdate&, RealD, RealD, int);
 void RobbinsMonro(LLRSolverUpdate &update, RealD gain, RealD sigma, int iteration)
 {
   update.updated_a = update.previous_a + gain * update.residual / (sigma * sigma * iteration);
 }
-
+/*! @brief Newton-Raphson solver updater.
+ *
+ * @param[inout] update: The LLRSolverUpdate structure to modify
+ * @param[in] gain: the gain used to calculate the new \f$a\f$ in every update
+ * @param[in] sigma: the constrained action sigma
+ * @param[in] iteration: the current iteration at update time
+ */
 void NewtonRaphson(LLRSolverUpdate &update, RealD gain, RealD sigma, int iteration)
 {
   update.updated_a = update.previous_a + gain * update.residual / (sigma * sigma);
 }
+/**@}*/
 
 
 template <class ConstrainedActionType, updater Updater>
 class LLRSolver
 /*! @brief The LLR solver.
  *
- * Expects two template parameters:
- * @param ConstrainedActionType: The constrained action type.
- * @param Updater: The solver updater.
+ * @tparam ConstrainedActionType: The constrained action type.
+ * @tparam Updater: The solver updater.
  */
 {
 public:
@@ -171,15 +213,16 @@ public:
   void record_configuration(int trajectory, Field &U)
   {
     status_.trajectories_remaining_in_phase--;
-    if (status_.phase == LLRSolverPhase::Accumulating)
-    {
+
+    switch (status_.phase) {
+    case LLRSolverPhase::Accumulating:
       std::cout << GridLogMessage << "LLR Phase: Accumulating (remaining trajectories: " << status_.trajectories_remaining_in_phase << ")" << std::endl;
       accumulate(trajectory, U);
-    }
-    else // Thermalising
-    {
+      break;
+    case LLRSolverPhase::Thermalising:
       std::cout << GridLogMessage << "LLR Phase: Thermalising (remaining trajectories: " << status_.trajectories_remaining_in_phase << ")" << std::endl;
       thermalise();
+      break;
     }
   }
 
@@ -193,8 +236,10 @@ public:
     record_configuration(trajectory, U);
   }
 
-  // Accessors for replica-swapping
-  /*! @brief Getter for the LLR solver parameters.
+  /*! @name Accessors for replica-swapping
+   */
+  /**@{*/
+  /*!@brief Getter for the LLR solver parameters.
    * @returns The solver parameters LLRSolverParameters structure
    */
   const LLRSolverParameters &parameters() const { return parameters_; }
@@ -206,6 +251,7 @@ public:
    * @returns The solver LLRSolverStatus status structure
    */  
   LLRSolverStatus status() const { return status_; }
+  /**@}*/
   
 public:
   ActionType &action_; ///< @brief The constrained action

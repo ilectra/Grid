@@ -35,7 +35,9 @@ directory
 #include <Grid/qcd/observables/hmc_observable.h>
 #include <Grid/qcd/modules/ObservableModules.h>
 
+/// \cond DO_NOT_DOCUMENT
 NAMESPACE_BEGIN(Grid);
+/// \endcond
 
 inline void LogLLRSolverUpdate(const LLRSolverUpdate &update,
 			       const std::string &context)
@@ -73,6 +75,9 @@ public:
     report_update(previous_iteration);
   }
 
+  /*! @brief Getter for vector containing the mean unconstrained action
+   *         for every trajectory.
+   */
   std::vector<std::pair<int, RealD> > getMeanActionVector()
   {
     std::vector<std::pair<int, RealD> > out;
@@ -80,6 +85,9 @@ public:
     return out;
   }
 
+  /*! @brief Getter for vector containing the constrained action parameter \f$a\f$
+   *         for every trajectory.
+   */
   std::vector<std::pair<int, RealD> > getAVector()
   {
     std::vector<std::pair<int, RealD> > out;

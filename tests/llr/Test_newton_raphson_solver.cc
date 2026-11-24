@@ -9,7 +9,7 @@ Copyright (C) 2015, 2026
 Author: Peter Boyle <pabobyle@ph.ed.ac.uk>
 Author: neo <cossu@post.kek.jp>
 Author: Guido Cossu <guido.cossu@ed.ac.uk>
-Author: Ryan Hill <guido.cossu@ed.ac.uk>
+Author: Ryan Hill <Ryan.Hill@ed.ac.uk>
 Author: Ilektra Christidi <ilektra.christidi@ucl.ac.uk>
 
 This program is free software; you can redistribute it and/or modify
@@ -34,7 +34,16 @@ directory
 #include <Grid/qcd/llr/LLRSolverModule.h>
 #include "run_llr_test.cc"
 
-// TODO: unit tests for edge cases of number of trajectories in various phases (eg. rethrm=0, therm=0, correct phase at end?)
+/*! \file
+ * @brief Test LLR with Newton-Raphson solver, for various values
+ *        of S0 and initial \f$a\f$.
+ *
+ * This test uses a small number of trajectories, therefore it does not reach convergence.
+ * It only tests that the value of \f$a\f$ does not run off.
+ *
+ * @todo Unit tests for edge cases of number of trajectories in various phases
+ *        (eg. rethrm=0, therm=0, correct phase at end?)
+ */
 
 int main(int argc, char **argv) 
 {
@@ -62,11 +71,13 @@ int main(int argc, char **argv)
   S0_scan = {768, 870};
   std::string gaugeGroup = "SU(3)";
   if (Sp2n_config) {
+    assert(Nc==4 && ("Nc="+std::to_string(Nc)+" but only Sp(4) supported.").c_str());
     a0_scan = {-10, 30};
     a_expect_scan = {11, 12};
     gaugeGroup = "Sp(4)";
   }
   else {
+    assert(Nc==3 && ("Nc="+std::to_string(Nc)+" but only SU(3) supported.").c_str());
     a0_scan = {-10, 20};
     a_expect_scan = {5.5, 5.7};
   }
