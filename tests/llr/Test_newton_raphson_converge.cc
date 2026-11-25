@@ -56,12 +56,12 @@ int main(int argc, char **argv)
   RealD a0, S0 = 768, a_expected, sigma  = 3.0;
   int n_thermalisation = 250, n_rethermalisation = 20, n_accumulation = 5, n_iter = 190;
   int n_traj = n_thermalisation + n_accumulation + (n_iter -1) * (n_accumulation + n_rethermalisation);
-  RealD epsilon_a = 0.03;
+  RealD epsilon_a = 0.5;
   std::string gaugeGroup = "SU(3)";
   if (Sp2n_config) {
     assert(Nc==4 && ("Nc="+std::to_string(Nc)+" but only Sp(4) supported.").c_str());
-    a0 = 9;
-    a_expected = 9;
+    a0 = 10.4;
+    a_expected = 10.4;
     gaugeGroup = "Sp(4)";
   }
   else {

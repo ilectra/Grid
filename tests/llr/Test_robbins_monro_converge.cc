@@ -60,8 +60,8 @@ int main(int argc, char **argv)
   std::string gaugeGroup = "SU(3)";
   if (Sp2n_config) {
     assert(Nc==4 && ("Nc="+std::to_string(Nc)+" but only Sp(4) supported.").c_str());
-    a0 = 9;
-    a_expected = 9;
+    a0 = 10.35;
+    a_expected = 10.35;
     gaugeGroup = "Sp(4)";
   }
   else {

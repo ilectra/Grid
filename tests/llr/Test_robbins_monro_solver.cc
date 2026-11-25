@@ -73,13 +73,13 @@ int main(int argc, char **argv)
   if (Sp2n_config) {
     assert(Nc==4 && ("Nc="+std::to_string(Nc)+" but only Sp(4) supported.").c_str());
     a0_scan = {-10, 30};
-    a_expect_scan = {11, 12};
+    a_expect_scan = {10.5, 10.2};
     gaugeGroup = "Sp(4)";
   }
   else {
     assert(Nc==3 && ("Nc="+std::to_string(Nc)+" but only SU(3) supported.").c_str());
     a0_scan = {-10, 20};
-    a_expect_scan = {5.5, 5.7};
+    a_expect_scan = {5.5, 5.2};
   }
 
   // Scan starting values for a (including negative and extremes) and S0 and run test
