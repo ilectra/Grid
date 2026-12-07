@@ -237,6 +237,8 @@ public:
                 << status_.trajectories_remaining_in_phase << ")" << std::endl;
       thermalise();
       break;
+    default:
+      assert(0 && "Invalid value of LLRSolverPhase");
     }
   }
 
