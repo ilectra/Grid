@@ -334,15 +334,19 @@ public:
 
   // Add the observable to the ObservablesList and also its name to the
   // observable names map.
-  template<class T, class... Types>
-  void AddNamedObservable(std::string name, Types&&... Args){
+  template <class T, class... Types>
+  void AddNamedObservable(std::string name, Types &&...Args) {
     AddObservable<T>(std::forward<Types>(Args)...);
-    ObservablesNameMap[name] = ObservablesList.size()-1;
+    ObservablesNameMap[name] = ObservablesList.size() - 1;
   }
 
   // Return index in the ObservablesList of the observable with name
-  int GetObservableIndex(std::string name){
-    assert(ObservablesNameMap.find(name)!=ObservablesNameMap.end() && ("Observables name list does not contain "+name+". Call AddObservableName(...) with the desired name after the appropriate AddObservable(...) call.").c_str());
+  int GetObservableIndex(std::string name) {
+    assert(ObservablesNameMap.find(name) != ObservablesNameMap.end() &&
+           ("Observables name list does not contain " + name +
+            ". Call AddObservableName(...) with the desired name after the "
+            "appropriate AddObservable(...) call.")
+               .c_str());
     return ObservablesNameMap[name];
   }
 

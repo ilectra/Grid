@@ -42,17 +42,17 @@ directory
  *    \langle\langle\DeltaE\rangle\rangle_k (a) = 0
  * \f]
  * for \f$a\f$,
- * where \f$\langle\langle\Delta E\rangle\rangle\f$ is as defined in Eq. (2.13) of
- * <a href="https://arxiv.org/abs/1509.08391">arXiv:1509.08391</a>.
- * It does this iteratively using some iterative solver,
- * such as the Robbins-Monro or Newton-Raphson method,
- * with \f$\langle\langle\Delta E\rangle\rangle\f$ computed by Monte Carlo estimation.
- * 
+ * where \f$\langle\langle\Delta E\rangle\rangle\f$ is as defined in Eq. (2.13)
+ * of <a href="https://arxiv.org/abs/1509.08391">arXiv:1509.08391</a>. It does
+ * this iteratively using some iterative solver, such as the Robbins-Monro or
+ * Newton-Raphson method, with \f$\langle\langle\Delta E\rangle\rangle\f$
+ * computed by Monte Carlo estimation.
+ *
  * The overall effect of this is a hierarchical update structure:
  * a standard or constrained HMC runs for a given number of trajectories,
  * at which point the parameters are updated,
  * and the cycle repeats.
- * 
+ *
  * This file implements this functionality.
  * To use it,
  * an LLRSolverModule instance must be added to the set of HMC observables,
@@ -82,36 +82,44 @@ struct LLRSolverParameters
  *
  * Those include, among others, the number of trajectories in each phase.
  * This is unrelated to, and happens after, the trajectories for which
- * no Metropolis test is performed, controlled by the NoMetropolisUntil attribute
- * of the HMCparameters class, which can be set by the --Thermalisation
- * command-line option.
+ * no Metropolis test is performed, controlled by the NoMetropolisUntil
+ * attribute of the HMCparameters class, which can be set by the
+ * --Thermalisation command-line option.
  */
 {
-  int initial_thermalisation_trajectories; ///< @brief The number of trajectories to use for initial thermalisation. This happens once at the start of an ensemble.
-  int rethermalisation_trajectories; ///< @brief The number of trajectories to use for rethermalisation, after every accumulation phase (each time \f$a\f$ is updated).
-  int trajectories_per_update; ///< @brief The number of trajectories to accumulate per update
-  RealD gain; ///< @brief The gain used to calculate the new \f$a\f$ in every update
+  int initial_thermalisation_trajectories; ///< @brief The number of
+                                           ///< trajectories to use for initial
+                                           ///< thermalisation. This happens
+                                           ///< once at the start of an
+                                           ///< ensemble.
+  int rethermalisation_trajectories; ///< @brief The number of trajectories to
+                                     ///< use for rethermalisation, after every
+                                     ///< accumulation phase (each time \f$a\f$
+                                     ///< is updated).
+  int trajectories_per_update;       ///< @brief The number of trajectories to
+                                     ///< accumulate per update
+  RealD gain; ///< @brief The gain used to calculate the new \f$a\f$ in every
+              ///< update
 
   /*! @brief Construct a LLRSolverParameters structure.
    * @param[in] initial_thermalisation_trajectories_: the number of trajectories
-   *            to use for initial thermalisation. This happens once at the start
-   *            of an ensemble.
+   *            to use for initial thermalisation. This happens once at the
+   * start of an ensemble.
    * @param[in] rethermalisation_trajectories_: the number of trajectories
    *            to use for rethermalisation, after every accumulation phase
    *            (each time \f$a\f$ is updated).
-   * @param[in] trajectories_per_update_: the number of trajectories to accumulate
-   *            per update
-   * @param[in] gain_: the gain used to calculate the new \f$a\f$ in every update
+   * @param[in] trajectories_per_update_: the number of trajectories to
+   * accumulate per update
+   * @param[in] gain_: the gain used to calculate the new \f$a\f$ in every
+   * update
    */
   LLRSolverParameters(int initial_thermalisation_trajectories_ = 0,
-                         int rethermalisation_trajectories_ = 0,
-                         int trajectories_per_update_ = 1,
-                         RealD gain_ = 1.0)
-      : initial_thermalisation_trajectories(initial_thermalisation_trajectories_),
+                      int rethermalisation_trajectories_ = 0,
+                      int trajectories_per_update_ = 1, RealD gain_ = 1.0)
+      : initial_thermalisation_trajectories(
+            initial_thermalisation_trajectories_),
         rethermalisation_trajectories(rethermalisation_trajectories_),
-        trajectories_per_update(trajectories_per_update_),
-        gain(gain_)
-  {}
+        trajectories_per_update(trajectories_per_update_), gain(gain_) {}
 };
 
 struct LLRSolverUpdate
@@ -119,12 +127,13 @@ struct LLRSolverUpdate
  * by the LLR solver.
  */
 {
-  int trajectory; ///< @brief The current trajectory at update time
-  int iteration; ///< @brief The current iteration at update time
-  RealD mean_action; ///< @brief The mean unconstrained action per trajectory in this update
-  RealD residual; ///< @brief The difference between mean_action and S0
-  RealD previous_a; ///< @brief The \f$a\f$ parameter of the previous update
-  RealD updated_a; ///< @brief The \f$a\f$ parameter of the current update
+  int trajectory;    ///< @brief The current trajectory at update time
+  int iteration;     ///< @brief The current iteration at update time
+  RealD mean_action; ///< @brief The mean unconstrained action per trajectory in
+                     ///< this update
+  RealD residual;    ///< @brief The difference between mean_action and S0
+  RealD previous_a;  ///< @brief The \f$a\f$ parameter of the previous update
+  RealD updated_a;   ///< @brief The \f$a\f$ parameter of the current update
 };
 
 struct LLRSolverStatus
@@ -133,11 +142,15 @@ struct LLRSolverStatus
  * Needed for replica-swapping.
  */
 {
-  LLRSolverPhase phase; ///< @brief The current phase of the solver (Thermalising or Accumulating)
-  int iteration; ///< @brief The current iteration
-  int trajectories_remaining_in_phase; ///< @brief The number of trajectories remaining in the current phase
-  RealD accumulated_action; ///< @brief The unconstrained action accumulated so far in this update interval
-  LLRSolverUpdate last_update; ///< @brief The last \f$a\f$ update information structure
+  LLRSolverPhase phase; ///< @brief The current phase of the solver
+                        ///< (Thermalising or Accumulating)
+  int iteration;        ///< @brief The current iteration
+  int trajectories_remaining_in_phase; ///< @brief The number of trajectories
+                                       ///< remaining in the current phase
+  RealD accumulated_action; ///< @brief The unconstrained action accumulated so
+                            ///< far in this update interval
+  LLRSolverUpdate
+      last_update; ///< @brief The last \f$a\f$ update information structure
 };
 
 /*! @name Predefined solver updaters
@@ -146,7 +159,7 @@ struct LLRSolverStatus
  * The user can also define their own locally in their application.
  */
 /**@{*/
-typedef void (*updater)(LLRSolverUpdate&, RealD, RealD, int);
+typedef void (*updater)(LLRSolverUpdate &, RealD, RealD, int);
 /*! @brief Robbins-Monro solver updater.
  *
  * @param[inout] update: The LLRSolverUpdate structure to modify
@@ -154,9 +167,10 @@ typedef void (*updater)(LLRSolverUpdate&, RealD, RealD, int);
  * @param[in] sigma: the constrained action sigma
  * @param[in] iteration: the current iteration at update time
  */
-void RobbinsMonro(LLRSolverUpdate &update, RealD gain, RealD sigma, int iteration)
-{
-  update.updated_a = update.previous_a + gain * update.residual / (sigma * sigma * iteration);
+void RobbinsMonro(LLRSolverUpdate &update, RealD gain, RealD sigma,
+                  int iteration) {
+  update.updated_a =
+      update.previous_a + gain * update.residual / (sigma * sigma * iteration);
 }
 /*! @brief Newton-Raphson solver updater.
  *
@@ -165,12 +179,12 @@ void RobbinsMonro(LLRSolverUpdate &update, RealD gain, RealD sigma, int iteratio
  * @param[in] sigma: the constrained action sigma
  * @param[in] iteration: the current iteration at update time
  */
-void NewtonRaphson(LLRSolverUpdate &update, RealD gain, RealD sigma, int iteration)
-{
-  update.updated_a = update.previous_a + gain * update.residual / (sigma * sigma);
+void NewtonRaphson(LLRSolverUpdate &update, RealD gain, RealD sigma,
+                   int iteration) {
+  update.updated_a =
+      update.previous_a + gain * update.residual / (sigma * sigma);
 }
 /**@}*/
-
 
 template <class ConstrainedActionType, updater Updater>
 class LLRSolver
@@ -183,25 +197,22 @@ class LLRSolver
 public:
   typedef ConstrainedActionType ActionType;
   typedef typename ActionType::GaugeField Field;
-  
+
   /*! @brief Construct an LLR solver.
    * @param[in] action: the constrained action
    * @param[in] parameters: the LLRSolverParameters parameter structure
    */
   LLRSolver(ActionType &action, LLRSolverParameters parameters)
-      : action_(action)
-      , parameters_(parameters)
-      , status_{
-          .phase=LLRSolverPhase::Accumulating,
-          .iteration=1,
-          .trajectories_remaining_in_phase=parameters.trajectories_per_update,
-          .accumulated_action=0
-        }
-  {
-    if (parameters_.initial_thermalisation_trajectories != 0)
-    {
+      : action_(action), parameters_(parameters),
+        status_{.phase = LLRSolverPhase::Accumulating,
+                .iteration = 1,
+                .trajectories_remaining_in_phase =
+                    parameters.trajectories_per_update,
+                .accumulated_action = 0} {
+    if (parameters_.initial_thermalisation_trajectories != 0) {
       status_.phase = LLRSolverPhase::Thermalising;
-      status_.trajectories_remaining_in_phase = parameters_.initial_thermalisation_trajectories;
+      status_.trajectories_remaining_in_phase =
+          parameters_.initial_thermalisation_trajectories;
     }
   }
 
@@ -210,28 +221,32 @@ public:
    * @param[in] trajectory: the current trajectory number
    * @param[in] U: the gauge field
    */
-  void record_configuration(int trajectory, Field &U)
-  {
+  void record_configuration(int trajectory, Field &U) {
     status_.trajectories_remaining_in_phase--;
 
     switch (status_.phase) {
     case LLRSolverPhase::Accumulating:
-      std::cout << GridLogMessage << "LLR Phase: Accumulating (remaining trajectories: " << status_.trajectories_remaining_in_phase << ")" << std::endl;
+      std::cout << GridLogMessage
+                << "LLR Phase: Accumulating (remaining trajectories: "
+                << status_.trajectories_remaining_in_phase << ")" << std::endl;
       accumulate(trajectory, U);
       break;
     case LLRSolverPhase::Thermalising:
-      std::cout << GridLogMessage << "LLR Phase: Thermalising (remaining trajectories: " << status_.trajectories_remaining_in_phase << ")" << std::endl;
+      std::cout << GridLogMessage
+                << "LLR Phase: Thermalising (remaining trajectories: "
+                << status_.trajectories_remaining_in_phase << ")" << std::endl;
       thermalise();
       break;
     }
   }
 
-  /*! @brief Call record_configuration for the current trajectory and field configuration.
+  /*! @brief Call record_configuration for the current trajectory and field
+   * configuration.
    * @param[in] trajectory: the current trajectory number
    * @param[in] configuration: the gauge field configuration
    */
-  void record_configuration(int trajectory, ConfigurationBase<Field> &configuration)
-  {
+  void record_configuration(int trajectory,
+                            ConfigurationBase<Field> &configuration) {
     Field &U = configuration.get_U(action_.is_smeared);
     record_configuration(trajectory, U);
   }
@@ -249,25 +264,25 @@ public:
   void restore_state(const LLRSolverStatus &state) { status_ = state; }
   /*! @brief Getter for the LLR solver status object.
    * @returns The solver LLRSolverStatus status structure
-   */  
+   */
   LLRSolverStatus status() const { return status_; }
   /**@}*/
-  
+
 public:
   ActionType &action_; ///< @brief The constrained action
 private:
   LLRSolverParameters parameters_; ///< @brief The solver parameters structure
-  LLRSolverStatus status_; ///< @brief The solver status structure
+  LLRSolverStatus status_;         ///< @brief The solver status structure
 
   /*! @brief Call the accumulate phase of the LLR solver for
    * the current trajectory.
    * @param[in] trajectory: the current trajectory number
    * @param[in] U: the gauge field
    */
-  void accumulate(int trajectory, Field &U)
-  {
+  void accumulate(int trajectory, Field &U) {
     status_.accumulated_action += action_.Sunconstrained(U);
-    if (status_.trajectories_remaining_in_phase > 0) // Ready to update? If not, return to continue sampling.
+    if (status_.trajectories_remaining_in_phase >
+        0) // Ready to update? If not, return to continue sampling.
     {
       return;
     }
@@ -276,10 +291,12 @@ private:
     LLRSolverUpdate update;
     update.trajectory = trajectory;
     update.iteration = status_.iteration;
-    update.mean_action = status_.accumulated_action / parameters_.trajectories_per_update;
+    update.mean_action =
+        status_.accumulated_action / parameters_.trajectories_per_update;
     update.residual = update.mean_action - action_.parameters().S0;
     update.previous_a = action_.parameters().a;
-    Updater(update, parameters_.gain, action_.parameters().sigma, status_.iteration);
+    Updater(update, parameters_.gain, action_.parameters().sigma,
+            status_.iteration);
 
     action_.set_a(update.updated_a);
     status_.last_update = update;
@@ -288,20 +305,20 @@ private:
 
     // Swap over the thermalisation steps to adjust for new value of a.
     status_.phase = LLRSolverPhase::Thermalising;
-    status_.trajectories_remaining_in_phase = parameters_.rethermalisation_trajectories; 
+    status_.trajectories_remaining_in_phase =
+        parameters_.rethermalisation_trajectories;
   }
 
   /*! @brief Call the thermalise phase of the LLR solver.
-   * 
+   *
    * Only role here is to switch state to 'Accumulating' when
    * the number of thermalisation steps have passed.
    */
-  void thermalise()
-  {
-    if (status_.trajectories_remaining_in_phase <= 0)
-    {
+  void thermalise() {
+    if (status_.trajectories_remaining_in_phase <= 0) {
       status_.phase = LLRSolverPhase::Accumulating;
-      status_.trajectories_remaining_in_phase = parameters_.trajectories_per_update; 
+      status_.trajectories_remaining_in_phase =
+          parameters_.trajectories_per_update;
     }
   }
 };
@@ -309,4 +326,3 @@ private:
 /// \cond DO_NOT_DOCUMENT
 NAMESPACE_END(Grid);
 /// \endcond
-

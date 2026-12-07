@@ -30,56 +30,64 @@ See the full license in the file "LICENSE" in the top level distribution
 directory
 *************************************************************************************/
 /*  END LEGAL */
+#include "run_llr_test.cc"
 #include <Grid/Grid.h>
 #include <Grid/qcd/llr/LLRSolverModule.h>
-#include "run_llr_test.cc"
 
 /*! \file
  * @brief Convergence test for LLR with Newton-Raphson solver.
  */
 
-int main(int argc, char **argv) 
-{
+int main(int argc, char **argv) {
   using namespace Grid;
 
   // Ignore command line arguments and enforce --grid 4.4.4.4
   int updatedArgc = 3;
-  char** updatedArgv = (char**)malloc(sizeof(char*) * 4);
+  char **updatedArgv = (char **)malloc(sizeof(char *) * 4);
   updatedArgv[0] = argv[0];
-  updatedArgv[1] = (char*)(new std::string("--grid"))->c_str();
-  updatedArgv[2] = (char*)(new std::string("4.4.4.4"))->c_str();
+  updatedArgv[1] = (char *)(new std::string("--grid"))->c_str();
+  updatedArgv[2] = (char *)(new std::string("4.4.4.4"))->c_str();
   updatedArgv[3] = nullptr;
   Grid_init(&updatedArgc, &updatedArgv);
   GridLogLayout();
 
-  // Starting and expected final values for constrained action and solver parameters
-  RealD a0, S0 = 768, a_expected, sigma  = 3.0;
-  int n_thermalisation = 250, n_rethermalisation = 20, n_accumulation = 5, n_iter = 190;
-  int n_traj = n_thermalisation + n_accumulation + (n_iter -1) * (n_accumulation + n_rethermalisation);
+  // Starting and expected final values for constrained action and solver
+  // parameters
+  RealD a0, S0 = 768, a_expected, sigma = 3.0;
+  int n_thermalisation = 250, n_rethermalisation = 20, n_accumulation = 5,
+      n_iter = 190;
+  int n_traj = n_thermalisation + n_accumulation +
+               (n_iter - 1) * (n_accumulation + n_rethermalisation);
   RealD epsilon_a = 0.5;
   std::string gaugeGroup = "SU(3)";
   if (Sp2n_config) {
-    assert(Nc==4 && ("Nc="+std::to_string(Nc)+" but only Sp(4) supported.").c_str());
+    assert(Nc == 4 &&
+           ("Nc=" + std::to_string(Nc) + " but only Sp(4) supported.").c_str());
     a0 = 10.4;
     a_expected = 10.4;
     gaugeGroup = "Sp(4)";
-  }
-  else {
-    assert(Nc==3 && ("Nc="+std::to_string(Nc)+" but only SU(3) supported.").c_str());
+  } else {
+    assert(Nc == 3 &&
+           ("Nc=" + std::to_string(Nc) + " but only SU(3) supported.").c_str());
     a0 = 5.5;
     a_expected = 5.5;
   }
 
   // Run test
   bool converged;
-  std::cout << GridLogMessage << "Test_newton_raphson_solver: Comparing with expected values for " <<
-    gaugeGroup << ": S0 = " << S0 << ", a = " << a_expected << std::endl;
-    
+  std::cout << GridLogMessage
+            << "Test_newton_raphson_solver: Comparing with expected values for "
+            << gaugeGroup << ": S0 = " << S0 << ", a = " << a_expected
+            << std::endl;
+
   typedef LLRSolver<ConstrainedWilsonGaugeAction, &NewtonRaphson> Solver;
-  ConstrainedActionParameters action_parameters{.a=a0, .S0=S0, .sigma=sigma};
-  LLRSolverParameters solver_parameters(n_thermalisation, n_rethermalisation, n_accumulation, 1.0);
-  converged = run_test<Solver>(action_parameters, solver_parameters, "newton_raphson", n_traj, a_expected, epsilon_a);
-  
+  ConstrainedActionParameters action_parameters{
+      .a = a0, .S0 = S0, .sigma = sigma};
+  LLRSolverParameters solver_parameters(n_thermalisation, n_rethermalisation,
+                                        n_accumulation, 1.0);
+  converged = run_test<Solver>(action_parameters, solver_parameters,
+                               "newton_raphson", n_traj, a_expected, epsilon_a);
+
   assert(converged);
 
   Grid_finalize();

@@ -44,10 +44,9 @@ NAMESPACE_BEGIN(Grid);
 
 /*! @brief The parameters controlling the constrained action
  */
-struct ConstrainedActionParameters
-{
-  RealD a;     ///< @brief LLR parameter - tuned to \f$d(ln[\rho(S)]) / dS\f$ at S0
-  RealD S0;    ///< @brief Constrained action centre
+struct ConstrainedActionParameters {
+  RealD a;  ///< @brief LLR parameter - tuned to \f$d(ln[\rho(S)]) / dS\f$ at S0
+  RealD S0; ///< @brief Constrained action centre
   RealD sigma; ///< @brief Gaussian width
 };
 
@@ -77,19 +76,19 @@ public:
    * @param[in] wrapped: the unconstrained action
    * @param[in] parameters: the constrained action parameter structure
    */
-  ConstrainedAction(WrappedAction &wrapped, ConstrainedActionParameters parameters)
-      : wrapped_(wrapped), parameters_(parameters)
-  {
+  ConstrainedAction(WrappedAction &wrapped,
+                    ConstrainedActionParameters parameters)
+      : wrapped_(wrapped), parameters_(parameters) {
     this->is_smeared = wrapped_.is_smeared;
   }
 
   /*! @brief Delegate this to the unconstrained action.
    *
-   * Since we currently only wrap gauge fields, which do not have pseudofermions,
-   * we expect this to be a no-op.
+   * Since we currently only wrap gauge fields, which do not have
+   * pseudofermions, we expect this to be a no-op.
    */
-  virtual void refresh(const GaugeField &U, GridSerialRNG &sRNG, GridParallelRNG &pRNG)
-  {
+  virtual void refresh(const GaugeField &U, GridSerialRNG &sRNG,
+                       GridParallelRNG &pRNG) {
     wrapped_.refresh(U, sRNG, pRNG);
   }
 
@@ -97,17 +96,16 @@ public:
    * @param[in] U: The gauge field on which to compute the action.
    * @returns The value of the constrained action
    */
-  virtual RealD S(const GaugeField &U)
-  {
+  virtual RealD S(const GaugeField &U) {
     return constrained_value(wrapped_.S(U));
   }
 
-  /*! @brief The constrained value of the gauge action at the start of the trajectory.
+  /*! @brief The constrained value of the gauge action at the start of the
+   * trajectory.
    * @param[in] U: The gauge field on which to compute the action.
    * @returns The constrained value of the initial action
    */
-  virtual RealD Sinitial(const GaugeField &U)
-  {
+  virtual RealD Sinitial(const GaugeField &U) {
     return constrained_value(wrapped_.Sinitial(U));
   }
 
@@ -115,10 +113,7 @@ public:
    * @param[in] U: The gauge field on which to compute the action.
    * @returns The value of the unconstrained action
    */
-  RealD Sunconstrained(const GaugeField &U)
-  {
-    return wrapped_.S(U);
-  }
+  RealD Sunconstrained(const GaugeField &U) { return wrapped_.S(U); }
 
   /*! @brief The derivative of the constrained gauge action
    *
@@ -129,90 +124,79 @@ public:
    * @param[in] U: The gauge field on which to compute the derivative
    * @param[out] force: Output field into which to write the derivative
    */
-  virtual void deriv(const GaugeField &U, GaugeField &force)
-  {
+  virtual void deriv(const GaugeField &U, GaugeField &force) {
     RealD base_action = wrapped_.S(U);
     wrapped_.deriv(U, force);
 
-    RealD scale = parameters_.a + (base_action - parameters_.S0) / (parameters_.sigma * parameters_.sigma);
+    RealD scale = parameters_.a + (base_action - parameters_.S0) /
+                                      (parameters_.sigma * parameters_.sigma);
     force *= scale;
   }
-  
-  /*! @brief The constrained action name 
+
+  /*! @brief The constrained action name
    * @returns The name of the constrained action
    */
-  virtual std::string action_name()
-  {
+  virtual std::string action_name() {
     return "ConstrainedAction<" + wrapped_.action_name() + ">";
   }
 
   /*! @brief A logger for the constrained action parameters. */
-  virtual std::string LogParameters()
-  {
+  virtual std::string LogParameters() {
     std::stringstream sstream;
-    sstream << GridLogMessage << "[" << action_name() << "] a:     " << parameters_.a << std::endl;
-    sstream << GridLogMessage << "[" << action_name() << "] S0:    " << parameters_.S0 << std::endl;
-    sstream << GridLogMessage << "[" << action_name() << "] sigma: " << parameters_.sigma << std::endl;
+    sstream << GridLogMessage << "[" << action_name()
+            << "] a:     " << parameters_.a << std::endl;
+    sstream << GridLogMessage << "[" << action_name()
+            << "] S0:    " << parameters_.S0 << std::endl;
+    sstream << GridLogMessage << "[" << action_name()
+            << "] sigma: " << parameters_.sigma << std::endl;
     sstream << wrapped_.LogParameters();
     return sstream.str();
   }
 
-  /*! @brief The constrained action parameters 
+  /*! @brief The constrained action parameters
    * @returns The constrained action parameters structure
    */
-  const ConstrainedActionParameters &parameters() const
-  {
-    return parameters_;
-  }
+  const ConstrainedActionParameters &parameters() const { return parameters_; }
 
   /*! @brief Set the constrained action parameters
    * @param[in] parameters: the constrained action parameter structure
-  */
-  void set_parameters(ConstrainedActionParameters parameters)
-  {
+   */
+  void set_parameters(ConstrainedActionParameters parameters) {
     parameters_ = parameters;
   }
 
   /*! @brief Set the constrained action parameter \f$a\f$
    * @param[in] a: the constrained action parameter \f$a\f$ value
    */
-  void set_a(RealD a)
-  {
-    parameters_.a = a;
-  }
+  void set_a(RealD a) { parameters_.a = a; }
 
   /*! @brief Set the constrained action parameter \f$S_0\f$
    * @param[in] S0: the constrained action parameter \f$S_0\f$ value
    */
-  void set_S0(RealD S0)
-  {
-    parameters_.S0 = S0;
-  }
+  void set_S0(RealD S0) { parameters_.S0 = S0; }
 
   /*! @brief Set the constrained action parameter \f$\sigma\f$
    * @param[in] sigma: the constrained action parameter \f$\sigma\f$ value
    */
-  void set_sigma(RealD sigma)
-  {
-    parameters_.sigma = sigma;
-  }
+  void set_sigma(RealD sigma) { parameters_.sigma = sigma; }
 
 private:
   WrappedAction &wrapped_; ///< @brief The unconstrained action object
-  ConstrainedActionParameters parameters_; ///< @brief The constrained action parameters structure
+  ConstrainedActionParameters
+      parameters_; ///< @brief The constrained action parameters structure
 
   /*! @brief Calculate the constrained action value from the unconstrained one.
-  * @param[in] base_action: the unconstrained action value
-  * @returns The constrained action value
-  */
-  RealD constrained_value(RealD base_action) const
-  {
+   * @param[in] base_action: the unconstrained action value
+   * @returns The constrained action value
+   */
+  RealD constrained_value(RealD base_action) const {
     RealD displacement = base_action - parameters_.S0;
-    return (parameters_.a * base_action) + displacement * displacement / (2.0 * parameters_.sigma * parameters_.sigma);
+    return (parameters_.a * base_action) +
+           displacement * displacement /
+               (2.0 * parameters_.sigma * parameters_.sigma);
   }
 };
 
 /// \cond DO_NOT_DOCUMENT
 NAMESPACE_END(Grid);
 /// \endcond
-
